@@ -1,0 +1,81 @@
+/* ============================================
+   Nymph Theme - Print Stylesheet
+   ============================================ */
+
+@media print {
+  /* Hide non-essential elements */
+  .lw-header,
+  .lw-footer,
+  .lw-pagination,
+  .lw-search,
+  .lw-mobile-toggle,
+  .lw-mobile-menu,
+  .lw-download-area,
+  .lw-post-nav,
+  .lw-related,
+  .lw-nav-user {
+    display: none !important;
+  }
+
+  /* Reset body */
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 12pt;
+    line-height: 1.6;
+  }
+
+  /* Make masonry single column for print */
+  .masonry-grid {
+    column-count: 2 !important;
+    column-gap: 8px !important;
+  }
+
+  /* Card adjustments */
+  .lw-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .lw-card-overlay {
+    background: none !important;
+    position: static !important;
+    padding: 4px 0 !important;
+  }
+  .lw-card-title {
+    color: #000 !important;
+    font-size: 10pt;
+  }
+  .lw-card-meta {
+    color: #666 !important;
+    font-size: 8pt;
+  }
+
+  /* Post title */
+  .lw-post-title {
+    font-size: 18pt;
+    color: #000 !important;
+  }
+  .lw-post-meta {
+    color: #666 !important;
+  }
+
+  /* Links */
+  a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+
+  /* Page breaks */
+  .masonry-item {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Page content */
+  .lw-page-body {
+    max-width: 100% !important;
+  }
+  .lw-page-body img {
+    max-width: 100% !important;
+  }
+}

@@ -1,0 +1,99 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+<?php $this->need('header.php'); ?>
+
+<main class="lw-main">
+    <article>
+        <!-- Post Header -->
+        <div class="lw-post-header">
+            <h1 class="lw-post-title"><?php $this->title(); ?></h1>
+            <div class="lw-post-meta">
+                <span><?php echo lwIcon('clock'); ?> <?php $this->date('Y年m月d日'); ?></span>
+                <?php if (function_exists('the_views')): ?><span><?php echo lwIcon('eye'); ?> <?php the_views(); ?></span><?php endif; ?>
+                <span><?php echo lwIcon('folder'); ?> <?php $this->category(','); ?></span>
+            </div>
+        </div>
+
+        <!-- Post Images Masonry -->
+        <?php $images = getPostImages($this); ?>
+        <?php if (!empty($images)): ?>
+        <div class="masonry-grid" style="margin-bottom:24px;">
+            <?php foreach ($images as $i => $img): ?>
+            <div class="masonry-item">
+                <div class="lw-card" style="cursor:default;">
+                    <img src="<?php echo htmlspecialchars($img); ?>" alt="<?php $this->title(); ?> - 图片 <?php echo $i + 1; ?>" loading="lazy">
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php else: ?>
+        <!-- If no images extracted, show content normally -->
+        <div class="lw-page-content">
+            <div class="lw-page-body">
+                <?php $this->content(); ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Download Buttons -->
+        <?php
+        $options = Helper::options();
+        $dl1Field = $options->downloadField1 ?? 'download1';
+        $dl1Label = $options->downloadLabel1 ?? '网盘下载';
+        $dl2Field = $options->downloadField2 ?? 'download2';
+        $dl2Label = $options->downloadLabel2 ?? '网盘下载';
+        $dl1 = isset($this->fields->{$dl1Field}) ? $this->fields->{$dl1Field} : '';
+        $dl2 = isset($this->fields->{$dl2Field}) ? $this->fields->{$dl2Field} : '';
+        ?>
+        <?php if ($dl1 || $dl2): ?>
+        <div class="lw-download-area">
+            <?php if ($dl1): ?>
+            <a href="<?php echo htmlspecialchars($dl1); ?>" class="lw-download-btn" target="_blank" rel="noopener noreferrer">
+                <?php echo lwIcon('download'); ?> <?php echo htmlspecialchars($dl1Label); ?>
+            </a>
+            <?php endif; ?>
+            <?php if ($dl2): ?>
+            <a href="<?php echo htmlspecialchars($dl2); ?>" class="lw-download-btn" target="_blank" rel="noopener noreferrer">
+                <?php echo lwIcon('download'); ?> <?php echo htmlspecialchars($dl2Label); ?>
+            </a>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
+        <!-- Prev / Next Navigation -->
+        <div class="lw-post-nav">
+            <?php
+            // 直接查询相邻文章，渲染为纯箭头小方块
+            $db = \Typecho\Db::get();
+            $prevPost = $db->fetchRow($db->select('cid, slug, title, created')
+                ->from('table.contents')
+                ->where('table.contents.created < ?', $this->created)
+                ->where('table.contents.status = ?', 'publish')
+                ->where('table.contents.type = ?', 'post')
+                ->order('table.contents.created', \Typecho\Db::SORT_DESC)
+                ->limit(1));
+            $nextPost = $db->fetchRow($db->select('cid, slug, title, created')
+                ->from('table.contents')
+                ->where('table.contents.created > ?', $this->created)
+                ->where('table.contents.status = ?', 'publish')
+                ->where('table.contents.type = ?', 'post')
+                ->order('table.contents.created', \Typecho\Db::SORT_ASC)
+                ->limit(1));
+            ?>
+            <?php if ($prevPost): ?>
+            <a href="<?php echo buildPostPermalink($prevPost); ?>" class="lw-post-nav-btn" title="上一篇" aria-label="上一篇"><?php echo lwIcon('arrow-left'); ?></a>
+            <?php else: ?>
+            <span class="lw-post-nav-btn disabled"><?php echo lwIcon('arrow-left'); ?></span>
+            <?php endif; ?>
+            <?php if ($nextPost): ?>
+            <a href="<?php echo buildPostPermalink($nextPost); ?>" class="lw-post-nav-btn" title="下一篇" aria-label="下一篇"><?php echo lwIcon('arrow-right'); ?></a>
+            <?php else: ?>
+            <span class="lw-post-nav-btn disabled"><?php echo lwIcon('arrow-right'); ?></span>
+            <?php endif; ?>
+        </div>
+    </article>
+
+    <!-- 评论区 -->
+    <?php $this->need('comments.php'); ?>
+</main>
+
+<?php $this->need('footer.php'); ?>
