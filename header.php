@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"></noscript>
     <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}.lw-loading{display:none !important}</style></noscript>
-    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax9'); ?>">
+    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax38'); ?>">
     <?php $this->header(); ?>
     <title><?php $this->archiveTitle([
         'category' => _t('%s'),
@@ -50,9 +50,6 @@
         <div class="lw-modal-dialog lw-search-dialog" role="dialog" aria-modal="true">
             <div class="lw-modal-head">
                 <span class="lw-modal-title">搜索</span>
-                <button type="button" class="lw-modal-close" data-lw-search-close aria-label="关闭">
-                    <?php echo lwIcon('x'); ?>
-                </button>
             </div>
             <div class="lw-modal-body">
                 <form class="lw-search-form" method="get" action="<?php $this->options->siteUrl(); ?>">
@@ -61,6 +58,9 @@
                         <?php echo lwIcon('search'); ?>
                     </button>
                 </form>
+                <button type="button" class="lw-modal-close" data-lw-search-close aria-label="关闭">
+                    <?php echo lwIcon('x'); ?>
+                </button>
             </div>
         </div>
     </div>

@@ -100,6 +100,46 @@ html.lw-scrollbar-near * {
   background: transparent;
 }
 
+/* 页面主滚动条：宽度归零不占布局，由自绘浮层滚动条接管（内层滚动区仍用原生细滚动条） */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* 自绘浮层滚动条：不占布局，滚动/靠近右缘时渐显，可拖拽定位 */
+#lw-sbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 100%;
+  z-index: 1001;
+  pointer-events: none;
+}
+#lw-sbar-thumb {
+  position: absolute;
+  right: 3px;
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: auto;
+  cursor: pointer;
+}
+html.lw-scrollbar-near #lw-sbar-thumb,
+#lw-sbar.dragging #lw-sbar-thumb {
+  opacity: 1;
+}
+/* 弹窗锁定滚动期间隐藏浮层滑条（页面滚动位置静止，避免误导） */
+body[data-lw-scroll-lock] #lw-sbar {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* 极验验证提示 */
 .lw-geetest-msg {
   margin: 0;
@@ -216,7 +256,7 @@ img.lw-lazy.lw-img-error {
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 12px 16px 0; /* 顶部预留，整体组件下移一点 */
   height: 56px;
   display: flex;
   align-items: center;
@@ -232,6 +272,10 @@ img.lw-lazy.lw-img-error {
   letter-spacing: -0.025em;
   color: var(--lw-primary);
   text-shadow: none;
+}
+/* 强制协议弹窗打开时禁点，防止绕过协议导航 */
+.lw-logo.lw-logo-block {
+  pointer-events: none;
 }
 .lw-logo img {
   filter: none;
@@ -254,7 +298,14 @@ img.lw-lazy.lw-img-error {
   color: var(--lw-primary);
   cursor: pointer;
   flex-shrink: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+}
+/* 覆盖弹窗（公告/协议）打开时隐藏搜索按钮，关闭后模糊渐显恢复 */
+.lw-search-trigger.lw-search-hide {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.85);
+  pointer-events: none;
 }
 .lw-search-trigger .lw-icon {
   width: 20px;
@@ -292,8 +343,9 @@ img.lw-lazy.lw-img-error {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
   height: 40px;
-  padding: 0 16px;
+  padding: 0;
   border: none;
   border-radius: var(--lw-radius);
   background: var(--lw-primary);
@@ -302,8 +354,42 @@ img.lw-lazy.lw-img-error {
   flex-shrink: 0;
   transition: background 0.2s ease;
 }
+.lw-search-submit .lw-icon {
+  width: 18px;
+  height: 18px;
+}
 .lw-search-submit:hover {
   background: var(--lw-primary-hover);
+}
+
+/* 搜索弹窗专属：无遮罩压暗，卡片微透明毛玻璃 + 下方淡阴影，标题居中 */
+#lw-search-modal .lw-modal-mask {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#lw-search-modal .lw-modal-dialog {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.22);
+}
+#lw-search-modal .lw-modal-head {
+  justify-content: center;
+  border-bottom: none;
+  padding-bottom: 16px;
+}
+#lw-search-modal .lw-modal-body {
+  padding-top: 0;
+}
+#lw-search-modal .lw-modal-body {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* 关闭按钮：表单下方水平居中（文档流定位，无需绝对定位） */
+#lw-search-modal .lw-modal-close {
+  display: flex;
+  margin: 13px auto;
 }
 
 /* Mobile Toggle */
@@ -892,7 +978,7 @@ article .masonry-grid .lw-card:hover img {
   position: fixed;
   right: 20px;
   bottom: 24px;
-  z-index: 999;
+  z-index: 900; /* 低于弹窗（950）与顶栏（1000） */
   width: 40px;
   height: 40px;
   display: flex;
@@ -928,7 +1014,7 @@ article .masonry-grid .lw-card:hover img {
 .lw-modal {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 950; /* 低于顶栏（1000）：弹窗打开时毛玻璃顶栏保持最上层不被遮罩盖住 */
   display: none;
   align-items: center;
   justify-content: center;
@@ -946,6 +1032,9 @@ article .masonry-grid .lw-card:hover img {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
+/* 公告/协议弹窗：遮罩全屏覆盖，层级低于顶栏（1000），
+   压暗透过毛玻璃顶栏的半透明渐变自然显现，视觉连续无分界 */
 
 /* 弹窗主体 */
 .lw-modal-dialog {
@@ -965,6 +1054,21 @@ article .masonry-grid .lw-card:hover img {
 @keyframes lw-modal-in {
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
   to   { opacity: 1; transform: none; }
+}
+
+/* 关闭动画：对话框下沉淡出，遮罩同步渐隐，动画结束后由 JS 移除 .open */
+.lw-modal.closing {
+  pointer-events: none;
+}
+.lw-modal.closing .lw-modal-mask {
+  opacity: 0;
+}
+.lw-modal.closing .lw-modal-dialog {
+  animation: lw-modal-out 0.18s ease forwards;
+}
+@keyframes lw-modal-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
 
 /* 弹窗头部 */
