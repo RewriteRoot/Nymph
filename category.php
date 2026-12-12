@@ -11,10 +11,12 @@
     <!-- Masonry Grid -->
     <div class="masonry-grid">
         <?php if ($this->have()): ?>
+        <?php $phRatios = ['3 / 4', '4 / 3', '1 / 1', '4 / 5', '3 / 4', '8 / 5', '1 / 1', '4 / 3']; $phIdx = 0; ?>
         <?php while($this->next()): ?>
         <div class="masonry-item">
-            <a href="<?php $this->permalink(); ?>" class="lw-card">
-                <img src="<?php echo getThumb($this); ?>" alt="<?php $this->title(); ?>" loading="lazy">
+            <a href="<?php $this->permalink(); ?>" class="lw-card lw-card-hidden">
+                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="<?php echo getThumb($this); ?>" alt="<?php $this->title(); ?>" class="lw-lazy" style="aspect-ratio:<?php echo $phRatios[$phIdx++ % count($phRatios)]; ?>;" onerror="this.src='<?php Helper::options()->themeUrl(); ?>/assets/images/thumb.jpg';this.onerror=null;">
+                <noscript><img src="<?php echo getThumb($this); ?>" alt="<?php $this->title(); ?>"></noscript>
                 <div class="lw-card-overlay">
                     <h3 class="lw-card-title"><?php $this->title(); ?></h3>
                     <div class="lw-card-meta">

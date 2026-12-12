@@ -6,7 +6,7 @@
         <h1><?php $this->title(); ?></h1>
         <p class="lw-page-date"><?php echo lwIcon('clock'); ?> <?php $this->date('Y年m月d日'); ?></p>
         <div class="lw-page-body">
-            <?php $this->content(); ?>
+            <?php ob_start(); $this->content(); echo lwLazyContent(ob_get_clean()); ?>
         </div>
     </div>
 </main>

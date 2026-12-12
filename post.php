@@ -16,11 +16,12 @@
         <!-- Post Images Masonry -->
         <?php $images = getPostImages($this); ?>
         <?php if (!empty($images)): ?>
+        <?php $phRatios = ['3 / 4', '4 / 3', '1 / 1', '4 / 5', '3 / 4', '8 / 5', '1 / 1', '4 / 3']; ?>
         <div class="masonry-grid" style="margin-bottom:24px;">
             <?php foreach ($images as $i => $img): ?>
             <div class="masonry-item">
-                <div class="lw-card" style="cursor:default;">
-                    <img src="<?php echo htmlspecialchars($img); ?>" alt="<?php $this->title(); ?> - 图片 <?php echo $i + 1; ?>" loading="lazy">
+                <div class="lw-card lw-card-hidden" style="cursor:default;">
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="<?php echo htmlspecialchars($img); ?>" alt="<?php $this->title(); ?> - 图片 <?php echo $i + 1; ?>" class="lw-lazy" style="aspect-ratio:<?php echo $phRatios[$i % count($phRatios)]; ?>;">
                 </div>
             </div>
             <?php endforeach; ?>
@@ -29,7 +30,7 @@
         <!-- If no images extracted, show content normally -->
         <div class="lw-page-content">
             <div class="lw-page-body">
-                <?php $this->content(); ?>
+                <?php ob_start(); $this->content(); echo lwLazyContent(ob_get_clean()); ?>
             </div>
         </div>
         <?php endif; ?>

@@ -6,7 +6,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package Nymph
  * @author RewriteRoot
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 function themeConfig($form)
@@ -337,6 +337,61 @@ function themeConfig($form)
     );
     $form->addInput($agreeDelay);
 
+    // ---------- 极验行为验证 4.0 ----------
+    $geetestCommentEnabled = new \Typecho\Widget\Helper\Form\Element\Radio(
+        'geetestCommentEnabled',
+        ['1' => _t('开启'), '0' => _t('关闭')],
+        '0',
+        _t('评论极验验证'),
+        _t('发布评论前需通过极验行为验证 4.0 人机验证，需在极验后台创建「行为验证 4.0」项目')
+    );
+    $form->addInput($geetestCommentEnabled);
+
+    $geetestCommentId = new \Typecho\Widget\Helper\Form\Element\Text(
+        'geetestCommentId',
+        NULL,
+        '',
+        _t('评论极验 ID (captchaId)'),
+        _t('极验 4.0 验证 ID，填入后前台评论提交前会弹出极验验证')
+    );
+    $form->addInput($geetestCommentId);
+
+    $geetestCommentKey = new \Typecho\Widget\Helper\Form\Element\Text(
+        'geetestCommentKey',
+        NULL,
+        '',
+        _t('评论极验 Key (captchaKey)'),
+        _t('极验 4.0 验证 Key，仅用于服务端二次校验，不会输出到页面')
+    );
+    $form->addInput($geetestCommentKey);
+
+    $geetestAgreeEnabled = new \Typecho\Widget\Helper\Form\Element\Radio(
+        'geetestAgreeEnabled',
+        ['1' => _t('开启'), '0' => _t('关闭')],
+        '0',
+        _t('协议弹窗极验验证'),
+        _t('点击「同意并继续」时需先通过极验行为验证 4.0，通过后才视为同意')
+    );
+    $form->addInput($geetestAgreeEnabled);
+
+    $geetestAgreeId = new \Typecho\Widget\Helper\Form\Element\Text(
+        'geetestAgreeId',
+        NULL,
+        '',
+        _t('协议极验 ID (captchaId)'),
+        _t('协议弹窗专用的极验 4.0 验证 ID，与评论验证分开对接，可使用同一项目也可分开创建')
+    );
+    $form->addInput($geetestAgreeId);
+
+    $geetestAgreeKey = new \Typecho\Widget\Helper\Form\Element\Text(
+        'geetestAgreeKey',
+        NULL,
+        '',
+        _t('协议极验 Key (captchaKey)'),
+        _t('极验 4.0 验证 Key（当前预留），协议验证为前端行为验证，暂不输出到页面')
+    );
+    $form->addInput($geetestAgreeKey);
+
     // ---------- 弹窗通用 ----------
     $popupExclude = new \Typecho\Widget\Helper\Form\Element\Text(
         'popupExclude',
@@ -355,6 +410,100 @@ function themeInit($archive)
     if ($archive->is('index') || $archive->is('category') || $archive->is('search')) {
         $postsPerPage = Helper::options()->postsPerPage ?? 12;
         $archive->parameter->pageSize = intval($postsPerPage);
+    }
+
+    // 评论极验：注册评论提交校验钩子
+    // 同时注册到新旧两种句柄名，兼容不同 Typecho 版本的 hook 解析
+    $opts = Helper::options();
+    if (strval($opts->geetestCommentEnabled) === '1'
+        && trim(strval($opts->geetestCommentId)) !== ''
+        && trim(strval($opts->geetestCommentKey)) !== '') {
+        $callback = ['NymphGeeTest', 'verify'];
+        \Typecho\Plugin::factory('Widget/Feedback.php')->comment = $callback;
+        \Typecho\Plugin::factory('Widget\\Feedback')->comment = $callback;
+        \Typecho\Plugin::factory('Widget_Feedback')->comment = $callback;
+    }
+}
+
+/**
+ * 正文图片懒加载过滤器：将内容里的 img 转为占位符 + data-src，交给前端串行加载
+ */
+function lwLazyContent($html)
+{
+    if (!$html) {
+        return $html;
+    }
+    $placeholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    return preg_replace_callback('/<img\b[^>]*>/i', function ($m) use ($placeholder) {
+        $tag = $m[0];
+        if (strpos($tag, 'data-src=') !== false || strpos($tag, 'lw-lazy') !== false) {
+            return $tag;
+        }
+        if (!preg_match('/\bsrc="([^"]+)"/i', $tag, $src)) {
+            return $tag;
+        }
+        $real = $src[1];
+        if (strpos($real, 'data:') === 0) {
+            return $tag;
+        }
+        $tag = str_replace('src="' . $real . '"', 'src="' . $placeholder . '" data-src="' . $real . '"', $tag);
+        if (preg_match('/\bclass="/i', $tag)) {
+            $tag = preg_replace('/\bclass="/i', 'class="lw-lazy ', $tag, 1);
+        } elseif (preg_match("/\bclass='/i", $tag)) {
+            $tag = preg_replace("/\bclass='/i", "class='lw-lazy ", $tag, 1);
+        } else {
+            $tag = preg_replace('/<img\b/i', '<img class="lw-lazy"', $tag, 1);
+        }
+        return $tag;
+    }, $html);
+}
+
+if (!class_exists('NymphGeeTest')) {
+    /**
+     * 极验行为验证 4.0 服务端二次校验
+     */
+    class NymphGeeTest
+    {
+        public static function verify($comment)
+        {
+            $opts = Helper::options();
+            $captchaKey = trim(strval($opts->geetestCommentKey));
+
+            $lotNumber = isset($_POST['geetest_lot_number']) ? trim(strval($_POST['geetest_lot_number'])) : '';
+            $captchaOutput = isset($_POST['geetest_captcha_output']) ? trim(strval($_POST['geetest_captcha_output'])) : '';
+            $passToken = isset($_POST['geetest_pass_token']) ? trim(strval($_POST['geetest_pass_token'])) : '';
+
+            if ($lotNumber === '' || $captchaOutput === '' || $passToken === '') {
+                throw new \Typecho\Common\Exception(_t('请先完成人机验证再提交评论'));
+            }
+
+            $signToken = hash_hmac('sha256', $lotNumber, $captchaKey);
+            $query = http_build_query([
+                'lot_number'     => $lotNumber,
+                'captcha_output' => $captchaOutput,
+                'pass_token'     => $passToken,
+                'sign_token'     => $signToken,
+            ]);
+
+            $result = false;
+            if (function_exists('curl_init')) {
+                $ch = curl_init('https://gcaptcha4.geetest.com/validate?' . $query);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_TIMEOUT => 10,
+                    CURLOPT_CONNECTTIMEOUT => 5,
+                ]);
+                $result = curl_exec($ch);
+                curl_close($ch);
+            } else {
+                $result = @file_get_contents('https://gcaptcha4.geetest.com/validate?' . $query);
+            }
+
+            $data = $result ? json_decode($result, true) : null;
+            if (!is_array($data) || !isset($data['result']) || $data['result'] !== 'success') {
+                throw new \Typecho\Common\Exception(_t('人机验证未通过或已过期，请重试'));
+            }
+        }
     }
 }
 

@@ -157,7 +157,8 @@ if ($popupExclude !== '') {
 <!-- 协议弹窗 -->
 <div id="lw-agree-modal" class="lw-modal" aria-hidden="true"
     data-delay="<?php echo max(0, $agreeDelay); ?>"
-    data-force="<?php echo $agreeForce === '1' ? '1' : '0'; ?>">
+    data-force="<?php echo $agreeForce === '1' ? '1' : '0'; ?>"
+    data-geetest="<?php echo (strval($this->options->geetestAgreeEnabled) === '1' && trim(strval($this->options->geetestAgreeId)) !== '') ? '1' : '0'; ?>">
     <div class="lw-modal-mask" <?php if ($agreeForce !== '1') : ?>data-lw-agree-close<?php endif; ?>></div>
     <div class="lw-modal-dialog" role="dialog" aria-modal="true">
         <div class="lw-modal-head">
@@ -180,7 +181,7 @@ if ($popupExclude !== '') {
             </label>
             <?php endif; ?>
             <?php if ($agreeBtn !== '') : ?>
-            <button type="button" id="lw-agree-btn" class="lw-modal-btn" disabled><?php echo htmlspecialchars($agreeBtn); ?></button>
+            <button type="button" id="lw-agree-btn" class="lw-modal-btn" <?php if ($agreeText !== '') : ?>disabled<?php endif; ?>><?php echo htmlspecialchars($agreeBtn); ?></button>
             <?php endif; ?>
         </div>
         <?php endif; ?>
@@ -188,7 +189,19 @@ if ($popupExclude !== '') {
 </div>
 <?php endif; ?>
 
-<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=modal44'); ?>"></script>
+<script>
+var LW_GEETEST = {
+    comment: {
+        enabled: <?php echo (strval($this->options->geetestCommentEnabled) === '1' && trim(strval($this->options->geetestCommentId)) !== '') ? 'true' : 'false'; ?>,
+        id: <?php echo json_encode(trim(strval($this->options->geetestCommentId))); ?>
+    },
+    agree: {
+        enabled: <?php echo (strval($this->options->geetestAgreeEnabled) === '1' && trim(strval($this->options->geetestAgreeId)) !== '') ? 'true' : 'false'; ?>,
+        id: <?php echo json_encode(trim(strval($this->options->geetestAgreeId))); ?>
+    }
+};
+</script>
+<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=modal67'); ?>"></script>
 <?php $this->footer(); ?>
 </body>
 </html>

@@ -100,6 +100,36 @@ html.lw-scrollbar-near * {
   background: transparent;
 }
 
+/* 极验验证提示 */
+.lw-geetest-msg {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #c0392b;
+  line-height: 1.6;
+  width: 100%;
+  flex-basis: 100%;
+}
+
+/* 串行加载：卡片先隐藏，尺寸确定排版后再逐个浮现 */
+.lw-card-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.lw-card-hidden.lw-card-in {
+  opacity: 1;
+  transform: none;
+}
+img.lw-lazy {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+img.lw-lazy.lw-img-loaded {
+  opacity: 1;
+}
+img.lw-lazy.lw-img-error {
+  opacity: 0.3;
+}
+
 /* ============================================
    Header
    ============================================ */
@@ -269,6 +299,29 @@ html.lw-scrollbar-near * {
   break-inside: avoid;
   margin-bottom: 12px;
 }
+/* JS 瀑布流（精确均衡）：列容器由 JS 按高度分配 */
+.masonry-grid.masonry-js {
+  display: flex;
+  align-items: flex-start;
+  column-count: auto;
+  gap: 12px;
+}
+.masonry-grid.masonry-js .masonry-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 991px) {
+  .masonry-grid.masonry-js {
+    gap: 10px;
+  }
+}
+@media (max-width: 575px) {
+  .masonry-grid.masonry-js {
+    gap: 8px;
+  }
+}
 
 @media (max-width: 991px) {
   .masonry-grid {
@@ -292,6 +345,7 @@ html.lw-scrollbar-near * {
   overflow: hidden;
   border-radius: var(--lw-radius);
   background: #e5e5e5;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 .lw-card img {
   width: 100%;

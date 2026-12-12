@@ -8,8 +8,10 @@
     <?php if ($this->options->faviconUrl): ?>
     <link rel="shortcut icon" href="<?php $this->options->faviconUrl(); ?>">
     <?php endif; ?>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
-    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=modal45'); ?>">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"></noscript>
+    <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}</style></noscript>
+    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=modal67'); ?>">
     <?php $this->header(); ?>
     <title><?php $this->archiveTitle([
         'category' => _t('%s'),

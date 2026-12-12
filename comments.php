@@ -76,7 +76,7 @@ function threadedComments($comments, $options) {
 .lw-comment-count{font-size:.8125rem;font-weight:400;color:var(--lw-muted)}
 
 /* 表单卡片：评论 + 个人信息合并为一卡 */
-.lw-comment-form-wrapper{background:var(--lw-card);border:1px solid var(--lw-border);border-radius:var(--lw-radius);padding:16px;margin-bottom:32px}
+.lw-comment-form-wrapper{background:var(--lw-card);border:1px solid var(--lw-border);border-radius:var(--lw-radius);padding:16px;margin-bottom:12px}
 .lw-comment-form-wrapper h4{font-size:.875rem;font-weight:600;color:var(--lw-foreground);margin:0 0 10px}
 .lw-comment-form-wrapper textarea{width:100%;min-height:88px;padding:2px;border:none;border-radius:var(--lw-radius);background:transparent;color:var(--lw-foreground);font-size:.875rem;line-height:1.7;resize:vertical;font-family:inherit;box-sizing:border-box;transition:none}
 .lw-comment-form-wrapper textarea:focus{outline:none;box-shadow:none}
@@ -89,7 +89,7 @@ function threadedComments($comments, $options) {
 .lw-btn-cancel:hover{color:var(--lw-primary);border-color:var(--lw-primary)}
 
 /* 评论卡片 */
-.lw-comment-list{list-style:none;padding:0;margin:0}
+.lw-comment-list{list-style:none;padding:0;margin:0 0 24px}
 .lw-comment-item{display:flex;gap:12px;padding:14px;background:var(--lw-card);border:1px solid var(--lw-border);border-radius:var(--lw-radius);margin-bottom:10px}
 .lw-comment-avatar{flex-shrink:0;width:36px;height:36px;border-radius:7px;overflow:hidden;background:var(--lw-border)}
 .lw-comment-avatar img{width:100%;height:100%;object-fit:cover;display:block}
@@ -126,7 +126,7 @@ a.lw-comment-author:hover{color:var(--lw-primary)}
 .lw-comment-reply-link:hover{color:var(--lw-primary)}
 
 /* 无评论 / 分页 */
-.lw-no-comments{padding:32px;text-align:center;color:var(--lw-muted);font-size:.875rem;background:var(--lw-card);border:1px dashed var(--lw-border);border-radius:var(--lw-radius)}
+.lw-no-comments{margin-bottom:24px;padding:32px;text-align:center;color:var(--lw-muted);font-size:.875rem;background:var(--lw-card);border:1px dashed var(--lw-border);border-radius:var(--lw-radius)}
 .lw-pagination{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap}
 .lw-pagination a,.lw-pagination span{padding:4px 10px;border-radius:var(--lw-radius);font-size:13px;color:var(--lw-muted);text-decoration:none;border:1px solid var(--lw-border);transition:all .2s}
 .lw-pagination a:hover{color:var(--lw-primary);border-color:var(--lw-primary)}
