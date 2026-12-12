@@ -6,7 +6,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package Nymph
  * @author RewriteRoot
- * @version 1.1.0
+ * @version 1.1.1
  */
 
 function themeConfig($form)

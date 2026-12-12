@@ -1,4 +1,5 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+</div><!-- /#lw-app -->
 
 <footer class="lw-footer">
     <div class="lw-footer-inner">
@@ -201,7 +202,7 @@ var LW_GEETEST = {
     }
 };
 </script>
-<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=modal67'); ?>"></script>
+<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax10'); ?>"></script>
 <?php $this->footer(); ?>
 </body>
 </html>

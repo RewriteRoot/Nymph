@@ -10,8 +10,8 @@
     <?php endif; ?>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"></noscript>
-    <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}</style></noscript>
-    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=modal67'); ?>">
+    <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}.lw-loading{display:none !important}</style></noscript>
+    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax9'); ?>">
     <?php $this->header(); ?>
     <title><?php $this->archiveTitle([
         'category' => _t('%s'),
@@ -24,6 +24,11 @@
 
 <header class="lw-header">
     <div class="lw-header-inner">
+        <!-- Loading 环：页面加载中旋转，完成后弧线延展成整环再模糊散开 -->
+        <span id="lw-loading" class="lw-loading" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/></svg>
+        </span>
+
         <!-- Logo -->
         <a href="<?php $this->options->siteUrl(); ?>" class="lw-logo">
             <?php if ($this->options->logoUrl): ?>
@@ -60,3 +65,6 @@
         </div>
     </div>
 </header>
+
+<!-- PJAX 内容容器：站内跳转只替换此层，头部/弹窗/脚本不重建 -->
+<div id="lw-app">
