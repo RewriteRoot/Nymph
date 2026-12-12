@@ -14,6 +14,27 @@
 - 滚动条自动隐藏、靠近渐显
 - 圆角卡片式评论区 UI
 
+## 预览
+
+<table>
+  <tr>
+    <td><img src="screenshots/1.PNG" alt="预览 1" /></td>
+    <td><img src="screenshots/2.PNG" alt="预览 2" /></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/3.PNG" alt="主题设置" /></td>
+    <td><img src="screenshots/4.PNG" alt="社交链接设置" /></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/5.PNG" alt="自定义按钮设置" /></td>
+    <td><img src="screenshots/6.PNG" alt="文章设置" /></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/7.PNG" alt="公告弹窗设置" /></td>
+    <td><img src="screenshots/8.PNG" alt="协议弹窗设置" /></td>
+  </tr>
+</table>
+
 ## 安装
 
 1. 下载本仓库，重命名文件夹为 `Nymph`
