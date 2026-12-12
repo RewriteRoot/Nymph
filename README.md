@@ -1,5 +1,7 @@
 # Nymph
 
+![Nymph](screenshot.png)
+
 一款专为图片而生的 Typecho 主题：瀑布流布局、极简黑白视觉、内容优先。
 
 ## 功能特性
