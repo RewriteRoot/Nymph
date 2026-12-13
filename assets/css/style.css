@@ -435,6 +435,20 @@ img.lw-lazy.lw-img-error {
   break-inside: avoid;
   margin-bottom: 12px;
 }
+/* 滚动锚定交给 JS 手动补偿（节点搬移时浏览器原生锚定不可靠），避免双重补偿互相打架 */
+.masonry-grid {
+  overflow-anchor: none;
+}
+/* 文章图片翻页动画：旧页按方向滑动淡出、新页按序浮现；随时可被下一次翻页打断 */
+.masonry-item.lw-page-out .lw-card {
+  opacity: 0;
+  transform: translateY(var(--lw-flip-dy, -16px)) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.masonry-item.lw-page-in .lw-card {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--lw-flip-dy, 16px)));
+}
 /* JS 瀑布流（精确均衡）：列容器由 JS 按高度分配 */
 .masonry-grid.masonry-js {
   display: flex;
@@ -667,6 +681,9 @@ article .masonry-grid .lw-card:hover img {
   border-radius: var(--lw-radius);
   background: var(--lw-card);
   color: var(--lw-foreground);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 .lw-post-nav-btn:hover {
@@ -681,6 +698,15 @@ article .masonry-grid .lw-card:hover img {
 .lw-post-nav-btn.disabled {
   color: rgba(128, 128, 128, 0.35);
   pointer-events: none;
+}
+/* 图片翻页指示器（如 1 / 3） */
+.lw-img-pager-indicator {
+  min-width: 56px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--lw-muted, #888);
+  letter-spacing: 0.05em;
+  user-select: none;
 }
 
 /* ============================================

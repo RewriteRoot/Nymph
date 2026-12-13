@@ -181,7 +181,7 @@ var LW_GEETEST = {
     }
 };
 </script>
-<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax47'); ?>"></script>
+<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax61'); ?>"></script>
 <?php $this->footer(); ?>
 </body>
 </html>

@@ -6,7 +6,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package Nymph
  * @author RewriteRoot
- * @version 1.1.6
+ * @version 1.2.0
  */
 ?>
 <?php $this->need('header.php'); ?>

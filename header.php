@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"></noscript>
     <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}.lw-loading{display:none !important}</style></noscript>
-    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax43'); ?>">
+    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax47'); ?>">
     <?php $this->header(); ?>
     <title><?php $this->archiveTitle([
         'category' => _t('%s'),

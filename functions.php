@@ -6,7 +6,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package Nymph
  * @author RewriteRoot
- * @version 1.1.6
+ * @version 1.2.0
  */
 
 // 当前页面是否命中「不显示弹窗的页面」排除列表（header/footer 共用，按 slug 或路径段匹配，忽略 .html 后缀）
@@ -190,6 +190,15 @@ function themeConfig($form)
         _t('文章缩略图的自定义字段名称，默认为 thumb')
     );
     $form->addInput($thumbField);
+
+    $postImagesPerPage = new \Typecho\Widget\Helper\Form\Element\Text(
+        'postImagesPerPage',
+        NULL,
+        '12',
+        _t('文章图片每页张数'),
+        _t('图片文章（瀑布流）分页加载，每页显示的图片数量，默认 12；翻页加载后续图片，节省流量与服务器压力')
+    );
+    $form->addInput($postImagesPerPage);
 
     $downloadField1 = new \Typecho\Widget\Helper\Form\Element\Text(
         'downloadField1',
