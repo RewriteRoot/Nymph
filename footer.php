@@ -96,31 +96,10 @@ $agreeText = trim(strval($this->options->agreeText ?? ''));
 $agreeBtn = trim(strval($this->options->agreeBtn ?? ''));
 $agreeForce = strval($this->options->agreeForce ?? '0');
 $agreeDelay = intval($this->options->agreeDelay ?? 1);
-$popupExclude = trim(strval($this->options->popupExclude ?? ''));
-
-// 判断当前页面是否在排除列表中（按 slug 或路径段匹配，忽略 .html 后缀）
-$popupExcluded = false;
-if ($popupExclude !== '') {
-    $excludeList = [];
-    foreach (preg_split('/[\s,，、]+/u', $popupExclude) as $item) {
-        $item = trim(str_replace(['.html', '.htm'], '', $item), '/');
-        if ($item !== '') {
-            $excludeList[] = $item;
-        }
-    }
-    $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-    $currentPath = str_replace(['.html', '.htm'], '', strval($currentPath));
-    $pathSegs = explode('/', trim($currentPath, '/'));
-    foreach ($excludeList as $ex) {
-        if (in_array($ex, $pathSegs, true)) {
-            $popupExcluded = true;
-            break;
-        }
-    }
-}
+// 弹窗 DOM 始终渲染，是否弹出由 JS 按当前页（含 PJAX 换页后的页）的排除标志决定
 ?>
 
-<?php if ($popupEnabled === '1' && !$popupExcluded && ($popupTitle !== '' || $popupContent !== '')) : ?>
+<?php if ($popupEnabled === '1' && ($popupTitle !== '' || $popupContent !== '')) : ?>
 <!-- 公告弹窗 -->
 <div id="lw-modal" class="lw-modal" aria-hidden="true"
     data-delay="<?php echo max(0, $popupDelay); ?>"
@@ -154,7 +133,7 @@ if ($popupExclude !== '') {
 </div>
 <?php endif; ?>
 
-<?php if ($agreeEnabled === '1' && !$popupExcluded && ($agreeTitle !== '' || $agreeContent !== '' || $agreeText !== '')) : ?>
+<?php if ($agreeEnabled === '1' && ($agreeTitle !== '' || $agreeContent !== '' || $agreeText !== '')) : ?>
 <!-- 协议弹窗 -->
 <div id="lw-agree-modal" class="lw-modal" aria-hidden="true"
     data-delay="<?php echo max(0, $agreeDelay); ?>"
@@ -202,7 +181,7 @@ var LW_GEETEST = {
     }
 };
 </script>
-<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax42'); ?>"></script>
+<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax47'); ?>"></script>
 <?php $this->footer(); ?>
 </body>
 </html>

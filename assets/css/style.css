@@ -139,6 +139,12 @@ body[data-lw-scroll-lock] #lw-sbar {
   opacity: 0;
   visibility: hidden;
 }
+/* 触屏设备（手机/平板）不显示浮层滚动条，原生触摸滚动即可 */
+@media (hover: none), (pointer: coarse) {
+  #lw-sbar {
+    display: none !important;
+  }
+}
 
 /* 极验验证提示 */
 .lw-geetest-msg {

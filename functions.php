@@ -6,8 +6,26 @@ if (!defined('__TYPECHO_ROOT_DIR__')) exit;
  *
  * @package Nymph
  * @author RewriteRoot
- * @version 1.1.1
+ * @version 1.1.6
  */
+
+// 当前页面是否命中「不显示弹窗的页面」排除列表（header/footer 共用，按 slug 或路径段匹配，忽略 .html 后缀）
+function lw_popup_excluded()
+{
+    $exclude = trim(strval(Helper::options()->popupExclude ?? ''));
+    if ($exclude === '') {
+        return false;
+    }
+    $currentPath = str_replace(['.html', '.htm'], '', strval(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH)));
+    $pathSegs = explode('/', trim($currentPath, '/'));
+    foreach (preg_split('/[\s,，、]+/u', $exclude) as $item) {
+        $item = trim(str_replace(['.html', '.htm'], '', $item), '/');
+        if ($item !== '' && in_array($item, $pathSegs, true)) {
+            return true;
+        }
+    }
+    return false;
+}
 
 function themeConfig($form)
 {
