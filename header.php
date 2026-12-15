@@ -11,14 +11,15 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"></noscript>
     <noscript><style>.lw-card-hidden{opacity:1 !important;transform:none !important}img.lw-lazy{display:none !important}.lw-loading{display:none !important}</style></noscript>
-    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax47'); ?>">
+    <link rel="stylesheet" href="<?php $this->options->themeUrl('assets/css/style.css?v=pjax48'); ?>">
     <?php $this->header(); ?>
-    <title><?php $this->archiveTitle([
+    <title><?php // 搜索词可能经 archiveTitle 原样回显，捕获后统一转义，防 </title> 闭合注入
+        ob_start(); $this->archiveTitle([
         'category' => _t('%s'),
         'search'   => _t('搜索: %s'),
         'tag'      => _t('标签: %s'),
         'author'   => _t('%s 的文章')
-    ], '', ' - '); ?><?php $this->options->title(); ?></title>
+    ], '', ' - '); echo htmlspecialchars(trim(ob_get_clean()), ENT_QUOTES); ?><?php $this->options->title(); ?></title>
 </head>
 <body>
 
@@ -34,7 +35,11 @@
             <?php if ($this->options->logoUrl): ?>
                 <img src="<?php $this->options->logoUrl(); ?>" alt="<?php $this->options->title(); ?>" style="height:28px;">
             <?php else: ?>
-                <?php echo $this->options->logoText ?? 'Nymph'; ?>
+            <?php
+            // Logo 文字留空回退为站名
+            $lwLogoText = trim(strval($this->options->logoText ?? ''));
+            echo htmlspecialchars($lwLogoText !== '' ? $lwLogoText : strval($this->options->title), ENT_QUOTES);
+            ?>
             <?php endif; ?>
         </a>
 

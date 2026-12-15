@@ -17,7 +17,7 @@ function threadedComments($comments, $options) {
     $replyInfo = '';
     if ($comments->parent > 0) {
         if (!isset($parentAuthors[$comments->parent])) {
-            $db = Typecho_Db::get();
+            $db = \Typecho\Db::get();
             $parentComment = $db->fetchRow($db->select()->from('table.comments')->where('coid = ?', $comments->parent)->limit(1));
             if ($parentComment) {
                 $parentAuthors[$comments->parent] = $parentComment['author'];
@@ -46,7 +46,7 @@ function threadedComments($comments, $options) {
                     <?php echo $replyInfo; ?>
                     <?php
                     if ($comments->status == 'pending') {
-                        $user = Typecho_Widget::widget('Widget_User');
+                        $user = \Typecho\Widget::widget('Widget\User');
                         if ($user->hasLogin() && $user->pass('administrator')) {
                             echo '<span class="lw-comment-badge lw-comment-badge-pending">待审核</span>';
                         }
@@ -169,11 +169,20 @@ a.lw-comment-author:hover{color:var(--lw-primary)}
     <?php endif; ?>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var replyLinks = document.querySelectorAll('.lw-comment-reply-link');
-        var parentInput = document.getElementById('lw-comment-parent');
-        var commentTextarea = document.getElementById('lw-comment-textarea');
-        var cancelReply = document.getElementById('lw-cancel-reply');
+    // 首次整页加载时本脚本位于评论列表标记之前，需等 DOMContentLoaded 才能取到回复链接；
+    // PJAX 换页后 lwRunScripts 重建脚本执行时列表已就绪且 readyState 非 loading，立即绑定
+    (function() {
+        function lwBindReply() {
+            var replyLinks = document.querySelectorAll('.lw-comment-reply-link');
+            var parentInput = document.getElementById('lw-comment-parent');
+            var commentTextarea = document.getElementById('lw-comment-textarea');
+            var cancelReply = document.getElementById('lw-cancel-reply');
+            var lastPrefix = '';
+            // 评论功能已关闭时表单不存在：隐藏回复入口，避免点击后空引用报错
+            if (!parentInput || !commentTextarea) {
+                replyLinks.forEach(function(link) { link.style.display = 'none'; });
+                return;
+            }
         replyLinks.forEach(function(link) {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -181,9 +190,13 @@ a.lw-comment-author:hover{color:var(--lw-primary)}
                 var author = this.getAttribute('data-author');
                 parentInput.value = coid;
                 if (cancelReply) cancelReply.style.display = 'inline-block';
-                var replyText = '@' + author + ' ';
-                if (commentTextarea.value.indexOf(replyText) !== 0) {
-                    commentTextarea.value = replyText + commentTextarea.value;
+                // 换回复对象时先移除上一个 @ 前缀，避免嵌套回复时前缀堆积
+                if (lastPrefix && commentTextarea.value.indexOf(lastPrefix) === 0) {
+                    commentTextarea.value = commentTextarea.value.slice(lastPrefix.length);
+                }
+                lastPrefix = '@' + author + ' ';
+                if (commentTextarea.value.indexOf(lastPrefix) !== 0) {
+                    commentTextarea.value = lastPrefix + commentTextarea.value;
                 }
                 var commentForm = document.getElementById('lw-comment-form');
                 if (commentForm) {
@@ -200,11 +213,21 @@ a.lw-comment-author:hover{color:var(--lw-primary)}
         if (cancelReply) {
             cancelReply.addEventListener('click', function() {
                 parentInput.value = '0';
-                commentTextarea.value = '';
+                // 只移除 @ 前缀，保留用户已输入的正文
+                if (lastPrefix && commentTextarea.value.indexOf(lastPrefix) === 0) {
+                    commentTextarea.value = commentTextarea.value.slice(lastPrefix.length);
+                }
+                lastPrefix = '';
                 this.style.display = 'none';
             });
         }
-    });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', lwBindReply);
+        } else {
+            lwBindReply();
+        }
+    })();
     </script>
 
     <?php $this->comments('pageSize=0&status=approved&parentId=0')->to($comments); ?>

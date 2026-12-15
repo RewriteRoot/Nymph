@@ -32,13 +32,13 @@
                 <div class="lw-footer-social">
                     <?php foreach ($socialItems as $key => $item) : ?>
                     <?php if ($item['url'] !== '') : ?>
-                    <a href="<?php echo $item['url']; ?>" target="_blank" rel="noopener" aria-label="<?php echo $item['label']; ?>" title="<?php echo $item['label']; ?>">
+                    <a href="<?php echo htmlspecialchars($item['url'], ENT_QUOTES); ?>" target="_blank" rel="noopener" aria-label="<?php echo $item['label']; ?>" title="<?php echo $item['label']; ?>">
                         <?php echo lwIcon($key); ?>
                     </a>
                     <?php endif; ?>
                     <?php endforeach; ?>
                     <?php if ($hasEmail) : ?>
-                    <a href="<?php echo $socialEmailHref; ?>" aria-label="Email" title="Email">
+                    <a href="<?php echo htmlspecialchars($socialEmailHref, ENT_QUOTES); ?>" aria-label="Email" title="Email">
                         <?php echo lwIcon('mail'); ?>
                     </a>
                     <?php endif; ?>
@@ -61,7 +61,7 @@
                 <?php if (!empty($validCustomBtns)) : ?>
                 <div class="lw-footer-custom-row">
                     <?php foreach ($validCustomBtns as $cb) : ?>
-                    <a href="<?php echo $cb['url']; ?>" target="_blank" rel="noopener" class="lw-footer-custom-btn"><?php echo htmlspecialchars($cb['text']); ?></a>
+                    <a href="<?php echo htmlspecialchars($cb['url'], ENT_QUOTES); ?>" target="_blank" rel="noopener" class="lw-footer-custom-btn"><?php echo htmlspecialchars($cb['text']); ?></a>
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
@@ -172,7 +172,9 @@ $agreeDelay = intval($this->options->agreeDelay ?? 1);
 <script>
 var LW_GEETEST = {
     comment: {
-        enabled: <?php echo (strval($this->options->geetestCommentEnabled) === '1' && trim(strval($this->options->geetestCommentId)) !== '') ? 'true' : 'false'; ?>,
+        // 与服务端校验钩子（themeInit，需 id+key 同时非空）保持一致，
+        // 避免前端弹验证而后端未注册校验、验证结果形同虚设
+        enabled: <?php echo (strval($this->options->geetestCommentEnabled) === '1' && trim(strval($this->options->geetestCommentId)) !== '' && trim(strval($this->options->geetestCommentKey)) !== '') ? 'true' : 'false'; ?>,
         id: <?php echo json_encode(trim(strval($this->options->geetestCommentId))); ?>
     },
     agree: {
@@ -181,7 +183,7 @@ var LW_GEETEST = {
     }
 };
 </script>
-<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax61'); ?>"></script>
+<script src="<?php $this->options->themeUrl('assets/js/main.min.js?v=pjax63'); ?>"></script>
 <?php $this->footer(); ?>
 </body>
 </html>

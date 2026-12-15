@@ -434,7 +434,8 @@ function themeInit($archive)
 {
     Helper::options()->commentsPageSize = 10;
 
-    if ($archive->is('index') || $archive->is('category') || $archive->is('search')) {
+    if ($archive->is('index') || $archive->is('category') || $archive->is('search')
+        || $archive->is('tag') || $archive->is('author') || $archive->is('date')) {
         $postsPerPage = Helper::options()->postsPerPage ?? 12;
         $archive->parameter->pageSize = intval($postsPerPage);
     }
@@ -596,7 +597,12 @@ function getAttachmentImages($cid)
             if (is_array($data) && !empty($data['path'])) {
                 $ext = strtolower(pathinfo($data['path'], PATHINFO_EXTENSION));
                 if (in_array($ext, ['jpg','jpeg','png','gif','webp','bmp','avif','svg'])) {
-                    $images[] = $siteUrl . '/usr/uploads/' . ltrim($data['path'], '/');
+                    $path = ltrim(strval($data['path']), '/');
+                    // 兼容部分版本把 usr/uploads/ 前缀一并入库的情况，避免出现双重前缀
+                    if (strpos($path, 'usr/uploads/') === 0) {
+                        $path = substr($path, strlen('usr/uploads/'));
+                    }
+                    $images[] = $siteUrl . '/usr/uploads/' . $path;
                 }
             }
         }

@@ -15,3 +15,5 @@ desktop.ini
 *~
 
 # 截图（主题预览图保留，需在仓库中）
+# 工具临时目录
+.screenshots/

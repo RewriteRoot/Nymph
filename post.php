@@ -5,7 +5,7 @@
     <article>
         <!-- Post Header -->
         <div class="lw-post-header">
-            <h1 class="lw-post-title"><?php $this->title(); ?></h1>
+            <h1 class="lw-post-title"><?php echo htmlspecialchars($this->title, ENT_QUOTES); ?></h1>
             <div class="lw-post-meta">
                 <span><?php echo lwIcon('clock'); ?> <?php $this->date('Y年m月d日'); ?></span>
                 <?php if (function_exists('the_views')): ?><span><?php echo lwIcon('eye'); ?> <?php the_views(); ?></span><?php endif; ?>
@@ -26,7 +26,7 @@
             <?php foreach ($images as $i => $img): ?>
             <div class="masonry-item">
                 <div class="lw-card lw-card-hidden" style="cursor:default;">
-                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="<?php echo htmlspecialchars($img); ?>" alt="<?php $this->title(); ?> - 图片 <?php echo $i + 1; ?>" class="lw-lazy" style="aspect-ratio:<?php echo $phRatios[$i % count($phRatios)]; ?>;">
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="<?php echo htmlspecialchars($img); ?>" alt="<?php echo htmlspecialchars($this->title, ENT_QUOTES); ?> - 图片 <?php echo $i + 1; ?>" class="lw-lazy" style="aspect-ratio:<?php echo $phRatios[$i % count($phRatios)]; ?>;">
                 </div>
             </div>
             <?php endforeach; ?>
