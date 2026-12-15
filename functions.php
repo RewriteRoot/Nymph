@@ -191,6 +191,15 @@ function themeConfig($form)
     );
     $form->addInput($thumbField);
 
+    $thumbStrategy = new \Typecho\Widget\Helper\Form\Element\Radio(
+        'thumbStrategy',
+        ['smart' => _t('智能提取'), 'direct' => _t('图床直链优先')],
+        'smart',
+        _t('瀑布流缩略图策略'),
+        _t('智能提取：自定义字段 → 正文首图 → 附件图片 → 默认图；图床直链优先：自定义字段 → 正文图片直链 → 默认图，跳过附件数据库查询，适合全站图片托管在兰空图床等外链图床（图片链接可直接调用）的站点')
+    );
+    $form->addInput($thumbStrategy);
+
     $postImagesPerPage = new \Typecho\Widget\Helper\Form\Element\Text(
         'postImagesPerPage',
         NULL,
@@ -566,8 +575,8 @@ function extractImagesFromText($text)
         }
     }
 
-    // Match bare image URLs on their own line (common in Typecho posts)
-    if (preg_match_all('/(?:^|\n)\s*(https?:\/\/[^\s]+\.(?:jpe?g|png|gif|webp|avif))/im', $text, $m)) {
+    // Match bare image URLs (支持带查询参数、markdown 列表/引用等前缀，兰空图床等图床直链可直接调用)
+    if (preg_match_all('/(?:^|\n)[\s>*\-]*(https?:\/\/[^\s]+\.(?:jpe?g|png|gif|webp|avif)(?:\?[^\s]*)?)/im', $text, $m)) {
         $images = array_merge($images, $m[1]);
     }
 
@@ -619,6 +628,7 @@ function getThumb($widget)
 {
     $options = Helper::options();
     $thumbField = $options->thumbField ?? 'thumb';
+    $strategy = strval($options->thumbStrategy ?? 'smart');
 
     // 1. Try custom field
     if (isset($widget->fields->{$thumbField}) && !empty($widget->fields->{$thumbField})) {
@@ -632,9 +642,13 @@ function getThumb($widget)
     }
 
     // 3. Try first attachment image
-    $attImages = getAttachmentImages($widget->cid);
-    if (!empty($attImages[0])) {
-        return $attImages[0];
+    // 图床直链优先（如全站使用兰空图床等外链图床）：跳过附件查询，
+    // 每篇无图文章节省一次数据库查询
+    if ($strategy !== 'direct') {
+        $attImages = getAttachmentImages($widget->cid);
+        if (!empty($attImages[0])) {
+            return $attImages[0];
+        }
     }
 
     // 4. Default thumb
@@ -650,7 +664,9 @@ function getPostImages($widget)
     $images = extractImagesFromText($widget->text);
 
     // If no images found in text, try attachments
-    if (empty($images)) {
+    // 图床直链优先（如全站使用兰空图床等外链图床）：跳过附件查询
+    if (empty($images)
+        && strval(Helper::options()->thumbStrategy ?? 'smart') !== 'direct') {
         $images = getAttachmentImages($widget->cid);
     }
 
